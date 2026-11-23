@@ -10,13 +10,8 @@ ssh maximilian@pascal.cs.lth.se
 
 cd edan70
 
-podman pull ubuntu:24.04
+source JAVA_ENV
 
-podman build -t testc
+source .venv/bin/activate
 
-podman run -it --rm testc
-
-new terminal:
-
-podman cp src/ d12633c43655:/workspace
-
+./run.sh
