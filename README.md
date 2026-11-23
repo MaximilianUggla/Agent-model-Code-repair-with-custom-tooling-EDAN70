@@ -1,12 +1,12 @@
 # Agent-model-Code-repair-with-custom-tooling-EDAN70
 
-ssh maximilian@pascal.cs.lth.se
+ssh ...
 
 ./llama.cpp/build-vulkan/bin/llama-server -ngl 99 -fa 1 -m /opt/huggingface/Qwen3-Coder-30B-A3B-Instruct-Q4_K_M.gguf --jinja --port 8765
 
 new terminal:
 
-ssh maximilian@pascal.cs.lth.se
+ssh ...
 
 cd edan70
 
