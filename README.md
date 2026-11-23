@@ -15,3 +15,6 @@ source JAVA_ENV
 source .venv/bin/activate
 
 ./run.sh
+
+
+Init promt:
