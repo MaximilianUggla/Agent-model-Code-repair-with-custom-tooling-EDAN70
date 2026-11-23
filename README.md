@@ -1,1 +1,20 @@
-# Agent-model-pair-Code-repair-with-custom-tooling-EDAN70
+# Agent-model-Code-repair-with-custom-tooling-EDAN70
+
+ssh ...
+
+./llama.cpp/build-vulkan/bin/llama-server -ngl 99 -fa 1 -m /opt/huggingface/Qwen3-Coder-30B-A3B-Instruct-Q4_K_M.gguf --jinja --port 8765
+
+new terminal:
+
+ssh ...
+
+cd edan70
+
+source JAVA_ENV
+
+source .venv/bin/activate
+
+./run.sh
+
+
+Init promt:
