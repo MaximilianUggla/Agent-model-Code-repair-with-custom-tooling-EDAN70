@@ -9,7 +9,7 @@ model:
 environment:
   environment_class: docker
   executable: podman
-  image: localhost/official-image:latest   # exact name from `podman images`
-  cwd: /workspace
-  run_args: ["--rm", "--network=none"]
+  image: localhost/swe-java-0:latest   # exact name from `podman images`
+  cwd: /testbed
+  run_args: ["--rm"]
   timeout: 60
