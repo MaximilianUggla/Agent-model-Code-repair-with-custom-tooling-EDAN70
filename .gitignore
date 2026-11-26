@@ -28,3 +28,6 @@ workspace/
 
 # Ignore SWE-smith-java-program-repair (stripped version)
 SWE-smith-java-program-repair/
+
+# Ignore generated image-data
+image-data.json
