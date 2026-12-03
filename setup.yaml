@@ -13,5 +13,3 @@ environment:
   cwd: /testbed
   run_args: ["--rm"]
   timeout: 60
-run:
-  "echo 1" # git checkout something. Probably generate just this part in a temp.yaml and run mini with setup + temp?

@@ -26,8 +26,8 @@ replay_pid*
 # Ignore generated workspace/
 workspace/
 
-# Ignore SWE-smith-java-program-repair (stripped version)
+# Ignore SWE-smith-java-program-repair (stripped dataset)
 SWE-smith-java-program-repair/
 
-# Ignore generated image-data
-image-data.json
+# Ignore local.yaml
+local.yaml

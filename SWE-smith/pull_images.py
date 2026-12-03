@@ -13,12 +13,7 @@ for i in range(len(ds)):
         images[image].append(i)
     else:
         images[image] = [i]
-        tag = f'localhost/swe-java-{len(images.keys())}:latest'
         
-        print('pulling', image, '->', tag)
+        print('pulling', image)
     
         subprocess.check_call(['podman', 'pull', image])
-        subprocess.check_call(['podman', 'tag', image, tag])
-
-with open('image-data.json', 'w') as file:
-    file.write(json.dumps(images, indent=2))

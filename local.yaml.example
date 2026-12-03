@@ -1,0 +1,5 @@
+model:
+  model_name: <FILL: model name>
+  model_kwargs:
+    api_base: <FILL: api base>
+    api_key: <FILL: api key>
