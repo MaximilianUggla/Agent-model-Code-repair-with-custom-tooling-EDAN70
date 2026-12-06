@@ -31,3 +31,6 @@ SWE-smith-java-program-repair/
 
 # Ignore local.yaml
 local.yaml
+
+# Ignore runs/
+runs/
