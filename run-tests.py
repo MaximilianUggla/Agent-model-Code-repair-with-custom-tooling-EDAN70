@@ -41,12 +41,18 @@ def load_config(step_limit: int, step_limit_aware: bool):
 
 def checkout_commit(env, instance_id: str) -> dict:
     """Checkout the specific commit inside the environment which contains the failing tests."""
-    # 
+    # Sets pipefail to avoid nasty business in a command that isn't run in a terminal.
+    # Fetches buggy commit
+    # Removes .git as to remove all git history (which includes the introduction of the bug)
+    # Initialize a new git repo containing all files in the working directory, such that we can use git diff later.
     command = f"""
 set -euo pipefail
 git fetch origin {shlex.quote(instance_id)}
 git checkout -f FETCH_HEAD
-git rev-parse HEAD
+rm -rf .git
+git init
+git add -A
+git -c user.email=eval@local -c user.name=eval commit -m base
 """
     return env.execute({'command': command})
 
@@ -124,7 +130,7 @@ def main():
             # Needs to be filtered to ensure no changes are made to tests when applying the patch.
             diff = ''
             if env is not None and exit_status != 'CheckoutFailed':
-                diff = env.execute({'command': 'git diff HEAD~1 HEAD'})['output']
+                diff = env.execute({'command': 'git diff HEAD'})['output']
                 env.cleanup() # Cleans up container and image
             if agent is not None:
                 agent.save(traj_path) # Saves the trajectory to the file
@@ -142,7 +148,7 @@ def main():
         }))
 
         # Print progress
-        print(f'  {exit_status} steps={agent.n_calls if agent else 0}')
+        print(f'{exit_status}. steps={agent.n_calls if agent else 0}')
         break
 
 if __name__ == '__main__':
