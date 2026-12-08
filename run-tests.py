@@ -21,10 +21,9 @@ RUNS_PER_BUG = 5 # Number of runs to perform for each bug (for statistics)
 
 # Task string
 TASK = """
-Something something bug in current repo.
-Something something find the cause and fix it.
-Something something do not modify tests.
-Something something when the fix is done, ensure all tests pass.
+This is a Java Maven repository. It contains a bug in the Java source code. 
+Find it by running the tests, then fix it by modifying the Java source code. Do not create backup, original, or scratch copies of source files.
+When the fix is done, ensure all tests pass. Do not modify tests.
 """
 
 # Contains the "run all tests" command for the repo in the image specified in SWE-smith/download_data.py
@@ -80,6 +79,7 @@ def strip_diff(diff: str) -> str:
         if line.startswith('diff --git'):       # If the line is a diff header
             path = line.split(' b/', 1)[-1].strip() # Get the path of the file
             keep = 'src/test/' not in f'/{path}' # Keep the line if it is not a test file
+            keep = keep and path.endswith('.java') # Keep only changes to Java files
         if keep:
             out.append(line)
     return ''.join(out)
@@ -203,7 +203,7 @@ def main():
                 # If possible, get a diff of changes made by the agent. 
                 # Needs to be filtered later to ensure no changes are made to tests when applying the patch.
                 if env is not None and exit_status != 'CheckoutFailed':
-                    diff = env.execute({'command': f'git add -A && git diff --cached {shlex.quote(base)}'}, timeout=120)['output']
+                    diff = env.execute({'command': f'git add -u && git diff --cached {shlex.quote(base)}'}, timeout=120)['output']
                 if env is not None:
                     env.cleanup() # Cleans up container and image
                 if agent is not None:
