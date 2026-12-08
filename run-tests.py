@@ -84,7 +84,7 @@ def strip_diff(diff: str) -> str:
             out.append(line)
     return ''.join(out)
 
-def evaluate_patch(env, instance_id: str, patch: str) -> dict:
+def evaluate_patch(config, instance_id: str, patch: str) -> dict:
     """Apply patch and evaluate result inside new environment."""
     if not patch.strip():
         return {'tests_pass': False, 'eval_status': 'EmptyPatch', 'output': ''} # Patch empty
@@ -93,14 +93,18 @@ def evaluate_patch(env, instance_id: str, patch: str) -> dict:
     try:
         env = get_environment(config['environment'])
         checkout = checkout_commit(env, instance_id)
+
+        if checkout['returncode'] != 0:
+            return {'tests_pass': False, 'eval_status': 'CheckoutFailed', 'output': checkout['output']} # Failed to checkout commit
+
         applied = apply_patch(env, patch)
 
         if applied['returncode'] != 0:
             return {'tests_pass': False, 'eval_status': 'ApplyFailed', 'output': applied['output']} # Failed to apply patch
 
-        result = env.execute({'command': RUN_TESTS}, timeout=120)
-        passed = result['returncode'] == 0
-        return {'tests_pass': passed, 'eval_status': 'Success' if passed else 'TestsFailed', 'output': result['output']}
+        result = env.execute({'command': RUN_TESTS}, timeout=300)
+        passed = result['returncode'] == 0 # I thought I could leave this in without commenting on it, but I truly hate how this looks.
+        return {'tests_pass': passed, 'eval_status': 'Success' if passed else 'TestsFailed', 'output': result['output']} # Success if tests passed, TestsFailed if tests failed
     except Exception as e:
         return {'tests_pass': False, 'eval_status': f'{type(e).__name__}: {str(e)}', 'output': traceback.format_exc()} # Failed evaluation
     finally:
@@ -162,6 +166,7 @@ def main():
             env = None
             agent = None
             diff = ''
+            base = ''
 
             try: 
                 env = get_environment(config['environment'])
@@ -172,6 +177,8 @@ def main():
                 if checkout['returncode'] != 0:
                     exit_status = 'CheckoutFailed'
                 else:
+                    # Get the base commit hash
+                    base = env.execute({'command': 'git rev-parse HEAD'}, timeout=120)['output'].strip()
                     # Set up running
                     model = get_model(config=config['model'])
                     agent = get_agent(
@@ -194,9 +201,10 @@ def main():
 
             finally:
                 # If possible, get a diff of changes made by the agent. 
-                # Needs to be filtered to ensure no changes are made to tests when applying the patch.
+                # Needs to be filtered later to ensure no changes are made to tests when applying the patch.
                 if env is not None and exit_status != 'CheckoutFailed':
-                    diff = env.execute({'command': 'git diff HEAD'}, timeout=120)['output']
+                    diff = env.execute({'command': f'git add -A && git diff --cached {shlex.quote(base)}'}, timeout=120)['output']
+                if env is not None:
                     env.cleanup() # Cleans up container and image
                 if agent is not None:
                     agent.save(traj_path) # Saves the trajectory to the file
@@ -212,7 +220,7 @@ def main():
                 evaluation = {'tests_pass': False, 'eval_status': 'Skipped', 'output': ''} # Skipped evaluation
             else:
                 try:
-                    evaluation = evaluate_patch(env, row['instance_id'], patch) # Evaluate the patch
+                    evaluation = evaluate_patch(config, row['instance_id'], patch) # Evaluate the patch
                 except Exception as e:
                     evaluation = {'tests_pass': False, 'eval_status': f'{type(e).__name__}: {str(e)}', 'output': traceback.format_exc()} # Failed evaluation
 
