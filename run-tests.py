@@ -30,7 +30,7 @@ This is a Java Maven repository. It contains a bug in the Java source code.
 Find it by running the tests, then fix it by modifying the Java source code. Do not create backup, original, or scratch copies of source files.
 When the fix is done, ensure all tests pass. Do not modify tests.
 
-In order to run all tests, you can use the following command: {run_tests}
+In order to run all tests, you can use the following command: {RUN_TESTS}
 """ 
 
 def load_config(step_limit: int, step_limit_aware: bool):
@@ -57,7 +57,6 @@ def checkout_commit(env, instance_id: str) -> dict:
 set -euo pipefail
 git fetch origin {shlex.quote(instance_id)}
 git checkout -f FETCH_HEAD
-git checkout -f HEAD~1
 rm -rf .git
 git init
 git add -A
