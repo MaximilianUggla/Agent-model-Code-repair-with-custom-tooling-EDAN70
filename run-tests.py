@@ -21,7 +21,7 @@ RUNS_PER_BUG = 5 # Number of runs to perform for each bug (for statistics)
 
 # Contains the "run all tests" command for the repo in the image specified in SWE-smith/download_data.py
 RUN_TESTS = """
-mvn test -B -T 1C -Dsurefire.useFile=false -Dsurefire.printSummary=true -Dsurefire.reportFormat=plain
+mvn test -B -pl gson -am -Dsurefire.useFile=false -Dsurefire.printSummary=true -Dsurefire.reportFormat=plain
 """
 
 # Task string
