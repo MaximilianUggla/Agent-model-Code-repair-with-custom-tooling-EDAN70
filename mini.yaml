@@ -111,7 +111,7 @@ agent:
   step_limit_aware: False   # Defaults to False, but overriden with --step-limit-aware in run-tests.py
   cost_limit: 3.
   mode: yolo
-  wall_time_limit_seconds: 1200
+  wall_time_limit_seconds: 3000 # Raised from 1200 to allow multiple runs of tests (assuming they are near the 300 second timout - we will have to see.)
   confirm_exit: False
 
 environment:
@@ -126,7 +126,7 @@ environment:
   executable: podman
   cwd: /testbed
   run_args: ["--rm"]
-  timeout: 60
+  timeout: 300 # Raised from 60 to allow for longer running tests
 
 
 

@@ -19,17 +19,19 @@ LOCAL = ROOT / 'local.yaml'                         # config file
 
 RUNS_PER_BUG = 5 # Number of runs to perform for each bug (for statistics)
 
-# Task string
-TASK = """
-This is a Java Maven repository. It contains a bug in the Java source code. 
-Find it by running the tests, then fix it by modifying the Java source code. Do not create backup, original, or scratch copies of source files.
-When the fix is done, ensure all tests pass. Do not modify tests.
-"""
-
 # Contains the "run all tests" command for the repo in the image specified in SWE-smith/download_data.py
 RUN_TESTS = """
 mvn test -B -T 1C -Dsurefire.useFile=false -Dsurefire.printSummary=true -Dsurefire.reportFormat=plain
 """
+
+# Task string
+TASK = f"""
+This is a Java Maven repository. It contains a bug in the Java source code. 
+Find it by running the tests, then fix it by modifying the Java source code. Do not create backup, original, or scratch copies of source files.
+When the fix is done, ensure all tests pass. Do not modify tests.
+
+In order to run all tests, you can use the following command: {run_tests}
+""" 
 
 def load_config(step_limit: int, step_limit_aware: bool):
     """Load the config files."""
