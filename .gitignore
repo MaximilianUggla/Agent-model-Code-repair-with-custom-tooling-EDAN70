@@ -34,3 +34,5 @@ local.yaml
 
 # Ignore runs/
 runs/
+runs-faulty/
+runs-faulty-2/

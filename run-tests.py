@@ -11,6 +11,10 @@ import shlex
 import traceback
 import json
 
+# Supress unecessary output for the sake of smaller logs
+import litellm
+litellm.suppress_debug_info = True
+
 ROOT = Path(__file__).resolve().parent              # root directory
 DATASET = ROOT / 'SWE-smith-java-program-repair'    # dataset directory
 RUNS = ROOT / 'runs'                                # runs directory
@@ -21,8 +25,9 @@ RUNS_PER_BUG = 5 # Number of runs to perform for each bug (for statistics)
 
 # Contains the "run all tests" command for the repo in the image specified in SWE-smith/download_data.py
 RUN_TESTS = """
-mvn test -B -pl gson -am -Dsurefire.useFile=false -Dsurefire.printSummary=true -Dsurefire.reportFormat=plain
+mvn test -B -T 1C -pl gson -am -Dsurefire.useFile=false -Dsurefire.printSummary=true -Dsurefire.reportFormat=plain 
 """
+# REMEMBER TO ATTRIBUTE
 
 # Task string
 TASK = f"""
@@ -243,8 +248,8 @@ def main():
         # Write summary of all runs for this instance (pass/fail counts)
         summary = write_summary(instance_directory)
         # Print progress
-        print(f'[{i}] tests_pass={summary['n_pass']}/{summary['n_total']}. steps={agent.n_calls if agent else 0}')
-        break # TEMP: Just run one instance for now
+        print(f'[{i}] tests_pass={summary['n_pass']}/{summary['n_total']}.')
+        #break # TEMP: Just run one instance for now
 
 if __name__ == '__main__':
     main()
